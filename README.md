@@ -83,27 +83,7 @@ Useful flags:
 - `--host`: bind address (default: `127.0.0.1`)
 - `--port`: server port (default: `8000`)
 - `--max-side`: default processing size used by the UI
-
-## Project Structure
-
-```text
-.
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-├── .gitignore
-├── CHANGELOG.md
-├── CONTRIBUTING.md
-├── LICENSE
-├── Makefile
-├── README.md
-├── main.py
-├── pyproject.toml
-├── requirements-dev.txt
-├── requirements-optional.txt
-└── requirements.txt
-```
-
+  
 ## Development
 
 Install dev tools:
