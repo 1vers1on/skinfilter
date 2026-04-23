@@ -1,0 +1,2 @@
+# Optional dependency for improved person segmentation
+mediapipe>=0.10.14
