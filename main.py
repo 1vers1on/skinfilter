@@ -874,6 +874,8 @@ def _build_web_app(default_max_side: int):
 		const foundationValue = document.getElementById("foundationValue");
 		const concealerValue = document.getElementById("concealerValue");
 		const maxSide = document.getElementById("maxSide");
+		const foundationStorageKey = "beautyFilter.foundation";
+		const concealerStorageKey = "beautyFilter.concealer";
 
 		let activeFile = null;
 		let resultUrl = "";
@@ -886,6 +888,35 @@ def _build_web_app(default_max_side: int):
 		function updateSliderText() {
 			foundationValue.textContent = foundation.value;
 			concealerValue.textContent = concealer.value;
+		}
+
+		function readStoredSliderValue(key, fallbackValue) {
+			try {
+				const raw = localStorage.getItem(key);
+				if (raw === null) {
+					return fallbackValue;
+				}
+				const parsed = Number.parseInt(raw, 10);
+				if (!Number.isFinite(parsed)) {
+					return fallbackValue;
+				}
+				return String(Math.max(0, Math.min(100, parsed)));
+			} catch (_err) {
+				return fallbackValue;
+			}
+		}
+
+		function storeSliderValue(key, value) {
+			try {
+				localStorage.setItem(key, String(value));
+			} catch (_err) {
+				// Ignore storage failures (for example, restricted browser modes).
+			}
+		}
+
+		function restoreStoredSliderValues() {
+			foundation.value = readStoredSliderValue(foundationStorageKey, foundation.value);
+			concealer.value = readStoredSliderValue(concealerStorageKey, concealer.value);
 		}
 
 		function showBefore(file) {
@@ -905,8 +936,16 @@ def _build_web_app(default_max_side: int):
 			});
 		}
 
-		foundation.addEventListener("input", updateSliderText);
-		concealer.addEventListener("input", updateSliderText);
+		restoreStoredSliderValues();
+
+		foundation.addEventListener("input", () => {
+			updateSliderText();
+			storeSliderValue(foundationStorageKey, foundation.value);
+		});
+		concealer.addEventListener("input", () => {
+			updateSliderText();
+			storeSliderValue(concealerStorageKey, concealer.value);
+		});
 		updateSliderText();
 
 		bindPicker(pickPhoto);
@@ -949,7 +988,7 @@ def _build_web_app(default_max_side: int):
 				afterImage.classList.add("ready");
 				downloadBtn.href = resultUrl;
 				downloadBtn.style.display = "inline-flex";
-				statusEl.textContent = "Done. Download your filtered image.";
+				statusEl.textContent = "Done. Download your filtered image, or long-press the filtered preview to save.";
 			} catch (err) {
 				statusEl.textContent = "Error: " + (err && err.message ? err.message : "Could not process image.");
 			} finally {
